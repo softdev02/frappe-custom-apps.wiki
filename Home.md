@@ -107,7 +107,7 @@ Fill details:
 | Field | Value |
 |---|---|
 | Module | Ascentware Ecommerce |
-| Name | Product |
+| Name | AW Product |
 
 Options:
 
