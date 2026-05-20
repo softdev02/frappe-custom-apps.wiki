@@ -188,6 +188,7 @@ Open:
 ```text
 AW Products
 ```
+<img width="1457" height="627" alt="image" src="https://github.com/user-attachments/assets/7818d18a-d7af-4838-af77-452e73101128" />
 
 Click:
 
