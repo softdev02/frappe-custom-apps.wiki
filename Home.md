@@ -202,7 +202,7 @@ Fill:
 | Product Name | iPhone 15 |
 
 Save.
-
+> You can continue creating more pages, DocTypes, Workspaces, Reports, Print Formats, and Modules using the same method for your custom ERPNext application.
 ---
 
 # Useful Bench Commands
