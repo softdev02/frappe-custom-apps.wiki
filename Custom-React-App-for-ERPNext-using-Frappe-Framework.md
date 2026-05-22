@@ -1,17 +1,5 @@
 
 
-## Architecture
-
-```text
-React App (Frontend)
-        ↓
-ERPNext / Frappe REST API
-        ↓
-MariaDB
-```
-
----
-
 # Step 1 — Create Custom App
 
 Go to bench folder:
