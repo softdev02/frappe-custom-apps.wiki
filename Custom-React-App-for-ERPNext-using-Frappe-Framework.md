@@ -215,7 +215,104 @@ http://company.localhost:8000/frontend
 <img width="1879" height="992" alt="image" src="https://github.com/user-attachments/assets/7922d78c-a135-4338-93ab-419cde5b2adc" />
 
 ---
+# Step 10 — Create Sample API in Frappe
 
+Create API file:
+
+```bash
+nano ~/frappe-bench/apps/ascentware_app/ascentware_app/api.py
+```
+
+Add:
+
+```python
+import frappe
+
+@frappe.whitelist(allow_guest=True)
+def welcome():
+    return {
+        "message": "Welcome from Frappe Backend API"
+    }
+```
+
+---
+
+# Step 11 — Call API from React
+
+Edit React app file:
+
+```bash
+nano ~/frappe-bench/apps/ascentware_app/frontend/src/App.jsx
+```
+
+Replace with:
+
+```jsx
+import { useEffect, useState } from "react";
+
+function App() {
+  const [message, setMessage] = useState("Loading...");
+
+  useEffect(() => {
+    fetch(
+      "/api/method/ascentware_app.api.welcome"
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        setMessage(data.message.message);
+      })
+      .catch(() => {
+        setMessage("API Error");
+      });
+  }, []);
+
+  return (
+    <div>
+      <h1>{message}</h1>
+    </div>
+  );
+}
+
+export default App;
+```
+
+---
+
+# Step 12 — Build React Again
+
+Go to frontend folder:
+
+```bash
+cd ~/frappe-bench/apps/ascentware_app/frontend
+```
+
+Build React app:
+
+```bash
+npm run build
+```
+
+Copy build files:
+
+```bash
+cp -r dist/* ~/frappe-bench/apps/ascentware_app/ascentware_app/public/frontend/
+```
+
+
+
+---
+
+# Step 13 — Refresh Browser
+
+```text
+http://company.localhost:8000/frontend
+```
+
+Output:
+
+```text
+Welcome from Frappe Backend API
+```
 # Notes
 
 - React build files are served through Frappe public assets.
@@ -236,7 +333,9 @@ ascentware_app/
 │   ├── public/
 │   │   └── frontend/             # Built React Files
 │   │
-│   └── www/
-│       ├── frontend.py
-│       └── frontend.html
+│   ├── www/
+│   │   ├── frontend.py
+│   │   └── frontend.html
+│   │
+│   └── api.py                    # Frappe Backend API
 ```
