@@ -1,4 +1,4 @@
-# Custom React App for ERPNext using Frappe Framework
+
 
 ## Architecture
 
