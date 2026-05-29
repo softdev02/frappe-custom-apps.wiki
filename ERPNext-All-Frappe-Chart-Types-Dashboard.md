@@ -59,6 +59,19 @@ Custom HTML Block
 Inside HTML section:
 
 ```html
+<!-- Dashboard Title -->
+
+<div class="mb-4">
+
+    <h4 class="fw-bold mb-1">
+        Product Analytics Dashboard
+    </h4>
+
+    <p class="text-muted mb-0">
+        AW Product Reports by Category
+    </p>
+
+</div>
 <div class="d-flex align-items-end gap-3 flex-wrap mb-4">
 
     <!-- From Date -->
