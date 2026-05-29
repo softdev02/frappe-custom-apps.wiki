@@ -59,6 +59,82 @@ Custom HTML Block
 Inside HTML section:
 
 ```html
+<div class="d-flex align-items-end gap-3 flex-wrap mb-4">
+
+    <!-- From Date -->
+
+    <div>
+
+        <label class="mb-1 fw-bold">
+            From Date
+        </label>
+
+        <input
+            type="date"
+            class="form-control from-date mr-2"
+            style="
+                width:160px;
+                border-radius:8px;
+            ">
+    </div>
+
+    <!-- To Date -->
+
+    <div>
+
+        <label class="mb-1 fw-bold">
+            To Date
+        </label>
+
+        <input
+            type="date"
+            class="form-control to-date mr-2"
+            style="
+                width:160px;
+                border-radius:8px;
+            ">
+    </div>
+
+    <!-- Category -->
+
+    <div>
+
+        <label class="mb-1 fw-bold">
+            Category
+        </label>
+
+        <select
+            class="form-control category-filter mr-2"
+            style="
+                width:200px;
+                border-radius:8px;
+            ">
+
+            <option value="">
+                All Categories
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- Button -->
+
+    <div>
+
+        <button
+            class="btn btn-primary filter-btn">
+
+            Apply Filter
+
+        </button>
+
+    </div>
+
+</div>
+
+<hr>
+
 <div class="bar-chart"></div>
 
 <br><br>
@@ -89,6 +165,18 @@ Inside HTML section:
 Paste full code:
 
 ```javascript
+const fromDateInput =
+    root_element.querySelector(".from-date");
+
+const toDateInput =
+    root_element.querySelector(".to-date");
+
+const categoryFilter =
+    root_element.querySelector(".category-filter");
+
+const filterBtn =
+    root_element.querySelector(".filter-btn");
+
 const barChart =
     root_element.querySelector(".bar-chart");
 
@@ -108,155 +196,298 @@ const axisMixedChart =
     root_element.querySelector(".axis-mixed-chart");
 
 
-frappe.call({
-    method: "frappe.client.get_list",
-    args: {
-        doctype: "AW Product",
-        fields: ["category"],
-        limit_page_length: 1000
-    },
-    callback: async function(r) {
+// Default Dates
 
-        let products = r.message;
+fromDateInput.value =
+    frappe.datetime.month_start();
 
-        let category_count = {};
+toDateInput.value =
+    frappe.datetime.nowdate();
 
-        for (const product of products) {
 
-            let category_id = product.category;
+// Load Categories Dropdown
 
-            if (!category_id) continue;
+async function loadCategories() {
 
-            let category_doc = await frappe.db.get_doc(
-                "AW Category",
-                category_id
-            );
-
-            let category_name =
-                category_doc.category_name || category_id;
-
-            if (!category_count[category_name]) {
-                category_count[category_name] = 0;
+    let categories =
+        await frappe.db.get_list(
+            "AW Category",
+            {
+                fields: [
+                    "name",
+                    "category_name"
+                ],
+                limit: 1000
             }
+        );
 
-            category_count[category_name]++;
-        }
+    categories.forEach(category => {
 
-        let labels = Object.keys(category_count);
-        let values = Object.values(category_count);
+        let option =
+            document.createElement("option");
 
-        // BAR CHART
+        option.value = category.name;
 
-        new frappe.Chart(barChart, {
-            title: "Bar Chart",
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        values: values
-                    }
-                ]
-            },
-            type: 'bar',
-            height: 300
-        });
+        option.textContent =
+            category.category_name;
 
-        // LINE CHART
+        categoryFilter.appendChild(option);
 
-        new frappe.Chart(lineChart, {
-            title: "Line Chart",
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        values: values
-                    }
-                ]
-            },
-            type: 'line',
-            height: 300
-        });
+    });
 
-        // PIE CHART
+}
 
-        new frappe.Chart(pieChart, {
-            title: "Pie Chart",
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        values: values
-                    }
-                ]
-            },
-            type: 'pie',
-            height: 300
-        });
 
-        // PERCENTAGE CHART
+// Load Charts
 
-        new frappe.Chart(percentageChart, {
-            title: "Percentage Chart",
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        values: values
-                    }
-                ]
-            },
-            type: 'percentage',
-            height: 300
-        });
+async function loadCharts() {
 
-        // HEATMAP CHART
+    let from_date =
+        fromDateInput.value;
 
-        let heatmap_data = {};
+    let to_date =
+        toDateInput.value;
 
-        labels.forEach((label, index) => {
+    let selected_category =
+        categoryFilter.value;
 
-            let date = frappe.datetime.add_days(
-                frappe.datetime.nowdate(),
-                index
-            );
+    // Clear Charts
 
-            heatmap_data[date] = values[index];
-        });
+    barChart.innerHTML = "";
+    lineChart.innerHTML = "";
+    pieChart.innerHTML = "";
+    percentageChart.innerHTML = "";
+    heatmapChart.innerHTML = "";
+    axisMixedChart.innerHTML = "";
 
-        new frappe.Chart(heatmapChart, {
-            title: "Heatmap Chart",
-            data: {
-                dataPoints: heatmap_data
-            },
-            type: 'heatmap',
-            height: 200
-        });
+    // Filters
 
-        // AXIS MIXED CHART
+    let filters = [
+        [
+            "creation",
+            ">=",
+            from_date
+        ],
+        [
+            "creation",
+            "<=",
+            to_date
+        ]
+    ];
 
-        new frappe.Chart(axisMixedChart, {
-            title: "Axis Mixed Chart",
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        name: "Bar",
-                        chartType: 'bar',
-                        values: values
-                    },
-                    {
-                        name: "Line",
-                        chartType: 'line',
-                        values: values
-                    }
-                ]
-            },
-            type: 'axis-mixed',
-            height: 300
-        });
+    // Category Filter
+
+    if (selected_category) {
+
+        filters.push([
+            "category",
+            "=",
+            selected_category
+        ]);
 
     }
+
+    frappe.call({
+        method: "frappe.client.get_list",
+        args: {
+            doctype: "AW Product",
+            fields: [
+                "category",
+                "creation"
+            ],
+            filters: filters,
+            limit_page_length: 1000
+        },
+        callback: async function(r) {
+
+            let products = r.message;
+
+            let category_count = {};
+
+            for (const product of products) {
+
+                let category_id =
+                    product.category;
+
+                if (!category_id) continue;
+
+                let category_doc =
+                    await frappe.db.get_doc(
+                        "AW Category",
+                        category_id
+                    );
+
+                let category_name =
+                    category_doc.category_name
+                    || category_id;
+
+                if (!category_count[
+                    category_name
+                ]) {
+                    category_count[
+                        category_name
+                    ] = 0;
+                }
+
+                category_count[
+                    category_name
+                ]++;
+            }
+
+            let labels =
+                Object.keys(category_count);
+
+            let values =
+                Object.values(category_count);
+
+            // BAR CHART
+
+            new frappe.Chart(barChart, {
+                title: "Bar Chart",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            values: values
+                        }
+                    ]
+                },
+                type: 'bar',
+                height: 300
+            });
+
+            // LINE CHART
+
+            new frappe.Chart(lineChart, {
+                title: "Line Chart",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            values: values
+                        }
+                    ]
+                },
+                type: 'line',
+                height: 300
+            });
+
+            // PIE CHART
+
+            new frappe.Chart(pieChart, {
+                title: "Pie Chart",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            values: values
+                        }
+                    ]
+                },
+                type: 'pie',
+                height: 300
+            });
+
+            // PERCENTAGE CHART
+
+            new frappe.Chart(
+                percentageChart,
+                {
+                    title:
+                        "Percentage Chart",
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                values: values
+                            }
+                        ]
+                    },
+                    type: 'percentage',
+                    height: 300
+                }
+            );
+
+            // HEATMAP CHART
+
+            let heatmap_data = {};
+
+            labels.forEach(
+                (label, index) => {
+
+                let date =
+                    frappe.datetime.add_days(
+                        frappe.datetime.nowdate(),
+                        index
+                    );
+
+                heatmap_data[date] =
+                    values[index];
+            });
+
+            new frappe.Chart(
+                heatmapChart,
+                {
+                    title:
+                        "Heatmap Chart",
+                    data: {
+                        dataPoints:
+                            heatmap_data
+                    },
+                    type: 'heatmap',
+                    height: 200
+                }
+            );
+
+            // AXIS MIXED CHART
+
+            new frappe.Chart(
+                axisMixedChart,
+                {
+                    title:
+                        "Axis Mixed Chart",
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                name: "Bar",
+                                chartType: 'bar',
+                                values: values
+                            },
+                            {
+                                name: "Line",
+                                chartType: 'line',
+                                values: values
+                            }
+                        ]
+                    },
+                    type: 'axis-mixed',
+                    height: 300
+                }
+            );
+
+        }
+    });
+
+}
+
+
+// Filter Button
+
+filterBtn.addEventListener(
+    "click",
+    function() {
+
+    loadCharts();
+
 });
+
+
+// Initial Load
+
+loadCategories();
+
+loadCharts();
 ```
 
 Save.
