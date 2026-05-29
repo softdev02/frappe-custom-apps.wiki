@@ -275,18 +275,18 @@ async function loadCharts() {
 
     // Filters
 
-    let filters = [
-        [
-            "creation",
-            ">=",
-            from_date
-        ],
-        [
-            "creation",
-            "<=",
-            to_date
-        ]
-    ];
+   let filters = [
+    [
+        "creation",
+        ">=",
+        from_date + " 00:00:00"
+    ],
+    [
+        "creation",
+        "<=",
+        to_date + " 23:59:59"
+    ]
+];
 
     // Category Filter
 
